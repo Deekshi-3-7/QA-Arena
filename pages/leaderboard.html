@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard — QA Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/themes.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html">QA Arena</a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="leaderboard.html" class="active">Leaderboard</a></li>
+        <li><a href="sprint.html">Sprint</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <section class="page-section">
+        <h1 class="section-heading">Leaderboard</h1>
+        <div class="leaderboard-controls">
+          <div class="toggle-group">
+            <button id="toggle-alltime" class="toggle-btn toggle-btn--active" type="button">All-Time</button>
+            <button id="toggle-sprint" class="toggle-btn" type="button">Sprint</button>
+          </div>
+          <select id="sprint-selector" class="sprint-select" hidden aria-label="Select sprint"></select>
+        </div>
+        <div id="leaderboard-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>QA Arena &mdash; Powered by the team.</span>
+  </footer>
+
+  <script type="module" src="../assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ayush-kumar",
+    "name": "Ayush Kumar",
+    "designation": "SDET I",
+    "avatarFile": "ayush-kumar.png"
+  },
+  {
+    "id": "deekshith-g",
+    "name": "Deekshith G",
+    "designation": "SDET III",
+    "avatarFile": "deekshith-g.png"
+  },
+  {
+    "id": "shubham-nigam",
+    "name": "Shubham Nigam",
+    "designation": "SDET I",
+    "avatarFile": "shubham-nigam.png"
+  },
+  {
+    "id": "vinay-yadav",
+    "name": "Vinay Yadav",
+    "designation": "QA Engineer",
+    "avatarFile": "vinay-yadav.png"
+  },
+  {
+    "id": "yash-dhawan",
+    "name": "Yash Dhawan",
+    "designation": "SDET I",
+    "avatarFile": "yash-dhawan.png"
+  }
+]

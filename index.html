@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA Arena — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html">QA Arena</a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="pages/leaderboard.html">Leaderboard</a></li>
+        <li><a href="pages/sprint.html">Sprint</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <section class="page-section">
+        <h2 class="section-heading">Leaderboard</h2>
+        <div id="leaderboard-summary" class="leaderboard-summary"></div>
+      </section>
+
+      <section class="page-section">
+        <h2 class="section-heading">Team Overview</h2>
+        <div id="members-grid" class="cards-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>QA Arena &mdash; Powered by the team.</span>
+  </footer>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

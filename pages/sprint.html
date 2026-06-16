@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprint View — QA Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/themes.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="../index.html">QA Arena</a>
+      <ul class="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="leaderboard.html">Leaderboard</a></li>
+        <li><a href="sprint.html" class="active">Sprint</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      <section class="page-section">
+        <h1 class="section-heading">Sprint View</h1>
+        <div class="sprint-controls">
+          <label for="sprint-selector" class="sprint-select-label">Sprint</label>
+          <select id="sprint-selector" class="sprint-select" aria-label="Select sprint"></select>
+        </div>
+        <div id="no-sprints-message" class="zero-state" hidden>
+          <p class="zero-state__message">No sprint data has been recorded yet. Add entries to metrics.json, bugs.json, or initiatives.json to see sprint data here.</p>
+        </div>
+        <div id="sprint-cards-grid" class="cards-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>QA Arena &mdash; Powered by the team.</span>
+  </footer>
+
+  <script type="module" src="../assets/js/main.js"></script>
+</body>
+</html>

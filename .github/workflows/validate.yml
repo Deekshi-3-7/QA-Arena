@@ -1,0 +1,157 @@
+name: Validate data files
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON syntax and referential integrity
+        run: |
+          python3 - <<'EOF'
+          import json
+          import sys
+
+          errors = []
+
+          def load(path):
+              try:
+                  with open(path, 'r') as f:
+                      return json.load(f)
+              except json.JSONDecodeError as e:
+                  errors.append(f"{path}: invalid JSON — {e}")
+                  return None
+              except FileNotFoundError:
+                  errors.append(f"{path}: file not found")
+                  return None
+
+          config      = load('data/config.json')
+          members     = load('data/members.json')
+          sprints     = load('data/sprints.json')
+          metrics     = load('data/metrics.json')
+          bugs        = load('data/bugs.json')
+          initiatives = load('data/initiatives.json')
+
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+
+          # config.json
+          if not isinstance(config, dict):
+              errors.append("data/config.json: must be a JSON object, not an array")
+          else:
+              for key in ('teamName', 'sprintLengthDays'):
+                  if key not in config:
+                      errors.append(f"data/config.json: missing required field '{key}'")
+              if not isinstance(config.get('teamName', ''), str) or not config.get('teamName', '').strip():
+                  errors.append("data/config.json: 'teamName' must be a non-empty string")
+              if not isinstance(config.get('sprintLengthDays'), (int, float)):
+                  errors.append("data/config.json: 'sprintLengthDays' must be a number")
+
+          # members.json
+          member_ids = set()
+          if not isinstance(members, list):
+              errors.append("data/members.json: must be a JSON array")
+          else:
+              for i, m in enumerate(members):
+                  for field in ('id', 'name', 'designation', 'avatarFile'):
+                      if field not in m:
+                          errors.append(f"data/members.json[{i}]: missing required field '{field}'")
+                      elif not isinstance(m[field], str) or not m[field].strip():
+                          errors.append(f"data/members.json[{i}]: field '{field}' must be a non-empty string")
+                  mid = m.get('id', '')
+                  if mid in member_ids:
+                      errors.append(f"data/members.json[{i}]: duplicate id '{mid}'")
+                  member_ids.add(mid)
+
+          # sprints.json
+          sprint_ids = set()
+          active_count = 0
+          valid_statuses = {'active', 'completed', 'upcoming'}
+          if not isinstance(sprints, list):
+              errors.append("data/sprints.json: must be a JSON array")
+          else:
+              for i, s in enumerate(sprints):
+                  for field in ('id', 'name', 'startDate', 'endDate', 'status'):
+                      if field not in s:
+                          errors.append(f"data/sprints.json[{i}]: missing required field '{field}'")
+                  sid = s.get('id', '')
+                  if sid in sprint_ids:
+                      errors.append(f"data/sprints.json[{i}]: duplicate id '{sid}'")
+                  sprint_ids.add(sid)
+                  status = s.get('status', '')
+                  if status not in valid_statuses:
+                      errors.append(f"data/sprints.json[{i}]: 'status' must be one of active/completed/upcoming, got '{status}'")
+                  if status == 'active':
+                      active_count += 1
+              if active_count > 1:
+                  errors.append(f"data/sprints.json: {active_count} sprints have status 'active' — at most 1 is allowed")
+
+          def check_refs(data, filename):
+              if not isinstance(data, list):
+                  errors.append(f"{filename}: must be a JSON array")
+                  return
+              for i, entry in enumerate(data):
+                  mid = entry.get('memberId')
+                  if mid is None:
+                      errors.append(f"{filename}[{i}]: missing required field 'memberId'")
+                  elif mid not in member_ids:
+                      errors.append(f"{filename}[{i}]: memberId '{mid}' does not match any id in data/members.json")
+                  sid = entry.get('sprintId')
+                  if sid is None:
+                      errors.append(f"{filename}[{i}]: missing required field 'sprintId'")
+                  elif sid not in sprint_ids:
+                      errors.append(f"{filename}[{i}]: sprintId '{sid}' does not match any id in data/sprints.json")
+
+          check_refs(metrics,     'data/metrics.json')
+          check_refs(bugs,        'data/bugs.json')
+          check_refs(initiatives, 'data/initiatives.json')
+
+          # metrics.json additional validation
+          if isinstance(metrics, list):
+              for i, entry in enumerate(metrics):
+                  for field in ('projectName', 'manualTasksCompleted', 'automationScriptsWritten'):
+                      if field not in entry:
+                          errors.append(f"data/metrics.json[{i}]: missing required field '{field}'")
+                  pn = entry.get('projectName', '')
+                  if not isinstance(pn, str) or not pn.strip():
+                      errors.append(f"data/metrics.json[{i}]: 'projectName' must be a non-empty string")
+                  for num_field in ('manualTasksCompleted', 'automationScriptsWritten'):
+                      val = entry.get(num_field)
+                      if not isinstance(val, (int, float)) or val < 0:
+                          errors.append(f"data/metrics.json[{i}]: '{num_field}' must be a non-negative number")
+
+          # bugs.json additional validation
+          if isinstance(bugs, list):
+              for i, entry in enumerate(bugs):
+                  for field in ('projectName', 'title'):
+                      val = entry.get(field, '')
+                      if not isinstance(val, str) or not val.strip():
+                          errors.append(f"data/bugs.json[{i}]: '{field}' must be a non-empty string")
+
+          # initiatives.json additional validation
+          if isinstance(initiatives, list):
+              for i, entry in enumerate(initiatives):
+                  for field in ('title', 'description'):
+                      val = entry.get(field, '')
+                      if not isinstance(val, str) or not val.strip():
+                          errors.append(f"data/initiatives.json[{i}]: '{field}' must be a non-empty string")
+
+          if errors:
+              print(f"\n{len(errors)} validation error(s) found:\n", file=sys.stderr)
+              for e in errors:
+                  print(f"  ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          else:
+              print("All data files valid.")
+          EOF
